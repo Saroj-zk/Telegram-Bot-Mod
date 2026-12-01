@@ -226,18 +226,49 @@ function normalizeForMatch(s) {
 const CJK_KEYWORD_RE = /[㐀-鿿豈-﫿぀-ヿ]/;
 const squashSpace = (x) => x.replace(/\s+/g, '');
 
+// Latin keywords must match as WHOLE WORDS. Plain substring matching meant
+// "ass" fired inside password/assets/assistant/class, "anal" inside analysis
+// and analytics, "land" inside Thailand/mainland, and "cp" inside cpu — so
+// ordinary conversation was being warned and banned. CJK is exempt from this,
+// because Chinese does not separate words with spaces.
+const wordRegexCache = new Map();
+function wordBoundaryTest(haystack, needle) {
+  if (!needle) return false;
+  let re = wordRegexCache.get(needle);
+  if (!re) {
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // "Boundary" = anything that is not a latin letter or digit, so a keyword
+    // still matches when it sits against CJK text or punctuation.
+    re = new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:[^a-z0-9]|$)', 'i');
+    wordRegexCache.set(needle, re);
+  }
+  return re.test(haystack);
+}
+
 function findBlacklistHit(text, blacklist) {
   if (!text) return null;
-  const lower = text.toLowerCase();
+  const lower = String(text).toLowerCase();
   const squashed = squashSpace(lower);
   const normalized = normalizeForMatch(text);
   for (const word of blacklist) {
     if (!word) continue;
-    const wl = word.toLowerCase();
-    if (lower.includes(wl)) return word;
-    if (CJK_KEYWORD_RE.test(word) && squashed.includes(squashSpace(wl))) return word;
+    const wl = String(word).toLowerCase();
+
+    if (CJK_KEYWORD_RE.test(word)) {
+      // Substring is correct here, plus a space-stripped pass so that
+      // "官 Key" cannot slip past the keyword "官key".
+      if (lower.includes(wl) || squashed.includes(squashSpace(wl))) return word;
+      continue;
+    }
+    if (!/[a-z0-9]/i.test(wl)) {
+      // Emoji / punctuation-only entries have no word boundaries to speak of.
+      if (lower.includes(wl)) return word;
+      continue;
+    }
+    if (wordBoundaryTest(lower, wl)) return word;
+    // Leetspeak/confusable fold ("p0rn" -> "porn"), still word-bounded.
     const wNorm = normalizeForMatch(word);
-    if (wNorm.length >= 3 && normalized.includes(wNorm)) return word;
+    if (wNorm.length >= 3 && wordBoundaryTest(normalized, wNorm)) return word;
   }
   return null;
 }
