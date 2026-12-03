@@ -178,6 +178,14 @@ const DEFAULT_SETTINGS = {
     enabled: true,
     enforceOnAdmins: true,
     blacklist: [...NSFW_KEYWORDS, ...SCAM_KEYWORDS],
+    // Structural detectors, for adverts that carry no banned word at all.
+    // API-reseller price lists dodge keywords with pinyin ("源头" -> "源tou"),
+    // so they are matched by shape: model names against prices.
+    blockApiPriceLists: true,
+    // "Looking for P2P partners for KRW transactions … send a direct message."
+    // Money-mule recruitment: no link, no banned word, reworded by every
+    // account that posts it, so it too is matched by shape.
+    blockP2PRecruitment: true,
     action: "delete_and_warn"
   },
   antiRaid: {
@@ -362,7 +370,7 @@ function mergeWithDefaults(stored) {
 
 // Bump when a saved setting must be corrected on existing installs. Stored
 // values normally win over defaults, so changing a default alone is not enough.
-const SETTINGS_SCHEMA_VERSION = 9;
+const SETTINGS_SCHEMA_VERSION = 10;
 
 // v3 briefly shipped these as blacklist entries. They are ordinary English words
 // that fire on innocent chat ("lets play now a game"), so v4 removes them again.

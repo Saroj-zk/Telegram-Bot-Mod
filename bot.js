@@ -1252,10 +1252,46 @@ function looksLikeApiPriceList(text) {
   return false;
 }
 
+// -------- P2P / money-mule recruitment --------
+// "Looking for P2P trading partners for cooperation on KRW transactions …
+// reliable settlement … please send a direct message." Carries no link, no
+// mention and no banned word, and each account rewords it, so neither keyword
+// matching nor duplicate detection sees it. The SHAPE is the stable part:
+// a solicitation + several money/work terms + an instruction to message privately.
+const SOLICIT_RE = /\b(?:looking for|seeking|searching for|in search of|recruit\w*|hiring|we need|i need)\b/i;
+const CONTACT_CTA_RE = /\b(?:direct message|dm\b|pm\b|private message|write (?:to )?me|contact me|message me|send (?:me )?a message|send a direct message)\b/i;
+const MONEY_TERMS = [
+  /\bp2p\b/i, /\bkrw\b/i, /\busdt\b/i, /\bcash[- ]?out\b/i, /\bsettlements?\b/i,
+  /\bpayouts?\b/i, /\btransactions?\b/i, /\bcooperation\b/i, /\btraders?\b/i,
+  /\btrading partners?\b/i, /\b(?:individual|flexible|favou?rable) terms\b/i,
+  /\b(?:steady|long[- ]term) work\b/i, /\bremittance\b/i, /\bexchange rate\b/i
+];
+
+function looksLikeP2PRecruitment(text) {
+  if (!text) return false;
+  const str = String(text);
+  if (!SOLICIT_RE.test(str)) return false;
+  if (!CONTACT_CTA_RE.test(str)) return false;
+  // Three or more distinct money/work signals. A genuine one-liner such as
+  // "looking for a p2p exchange, dm me" scores two and is left alone.
+  const score = MONEY_TERMS.reduce((n, re) => n + (re.test(str) ? 1 : 0), 0);
+  return score >= 3;
+}
+
 async function checkProfanity(ctx, settings) {
   if (!settings.profanity.enabled) return false;
   const text = extractText(ctx.message);
   if (!text) return false;
+  if (settings.profanity.blockP2PRecruitment !== false && looksLikeP2PRecruitment(text)) {
+    await applyAction(ctx, {
+      action: settings.profanity.action,
+      reason: 'P2P / money-mule recruitment',
+      warnReason: 'recruiting for P2P trading is not allowed here',
+      statKey: 'profanityDeleted'
+    });
+    return true;
+  }
+
   if (settings.profanity.blockApiPriceLists !== false && looksLikeApiPriceList(text)) {
     await applyAction(ctx, {
       action: settings.profanity.action,
@@ -3211,6 +3247,9 @@ function evaluateCacheEntry(entry, settings) {
   // Profanity / NSFW text + sticker emoji + file name
   if (settings.profanity && settings.profanity.enabled) {
     const blacklist = settings.profanity.blacklist || [];
+    if (settings.profanity.blockP2PRecruitment !== false && looksLikeP2PRecruitment(entry.text)) {
+      return { rule: 'profanity', reason: 'P2P / money-mule recruitment', level: 'PROFANITY' };
+    }
     if (settings.profanity.blockApiPriceLists !== false && looksLikeApiPriceList(entry.text)) {
       return { rule: 'profanity', reason: 'API reseller price list', level: 'PROFANITY' };
     }
