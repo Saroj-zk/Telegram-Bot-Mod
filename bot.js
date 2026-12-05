@@ -712,6 +712,36 @@ async function checkAntiForward(ctx, settings) {
   return true;
 }
 
+// Resolving a handle costs an API call, so the answer is remembered. The point
+// of this is that an UNRESOLVED handle must be allowed, not punished: the old
+// code treated every @handle the bot had not personally watched post as an
+// external channel, so in a 22k-member group "thanks @someone" was an instant
+// ban for an ordinary member.
+const handleKindCache = new Map();          // '@name' -> { kind, id, ts }
+const HANDLE_CACHE_MS = 24 * 3600 * 1000;
+
+async function resolveHandleKind(telegram, handle) {
+  const key = String(handle).toLowerCase();
+  const hit = handleKindCache.get(key);
+  if (hit && nowMs() - hit.ts < HANDLE_CACHE_MS) return hit;
+  let out = { kind: 'unknown', id: null };
+  try {
+    const chat = await telegram.getChat(key);
+    if (chat && chat.type) {
+      out = {
+        kind: (chat.type === 'channel' || chat.type === 'supergroup' || chat.type === 'group')
+          ? 'channel' : 'user',
+        id: chat.id
+      };
+    }
+  } catch (e) {
+    // Private, non-existent, or the lookup failed — stays 'unknown'.
+  }
+  out.ts = nowMs();
+  handleKindCache.set(key, out);
+  return out;
+}
+
 async function checkAntiMention(ctx, settings) {
   if (!settings.antiMention.enabled) return false;
   const mentions = extractMentions(ctx.message);
@@ -741,13 +771,23 @@ async function checkAntiMention(ctx, settings) {
       return true;
     }
     if (isAtChannel && settings.antiMention.blockChannelMentions) {
-      // We can't always distinguish @user from @channel server-side without lookup.
-      // Treat any @handle not in the known-member cache as a channel reference.
+      // Decide what the handle actually IS before acting on it. Only a handle
+      // that resolves to a channel or another group is blocked here; a member,
+      // or one we cannot resolve, falls through to the blockUserMentions
+      // setting below — which is what "tagging members is allowed" means.
       const cached = usernameToId[lower];
-      if (!cached || !cached.id) {
+      let kind = (cached && cached.id) ? 'user' : null;
+      let resolvedId = cached && cached.id;
+      if (!kind) {
+        const r = await resolveHandleKind(ctx.telegram, lower);
+        kind = r.kind;
+        resolvedId = r.id;
+      }
+      const isThisChat = ctx.chat && resolvedId && String(resolvedId) === String(ctx.chat.id);
+      if (kind === 'channel' && !isThisChat) {
         await applyAction(ctx, {
           action: settings.antiMention.action,
-          reason: `unknown handle ${m}`,
+          reason: `external channel ${m}`,
           warnReason: 'mentioning external channels/groups is not allowed',
           statKey: 'mentionsBlocked'
         });
