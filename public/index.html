@@ -9,7 +9,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom Styles -->
@@ -18,8 +18,6 @@
 <body>
 
   <!-- Background Ambient Lights -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
 
   <!-- CREATE ADMIN (First-time setup) -->
   <div id="create-admin-modal" class="modal-overlay hidden">
@@ -170,9 +168,6 @@
         </div>
 
         <div class="header-actions">
-          <button class="btn btn-secondary btn-icon-only" id="theme-toggle" title="Toggle Theme">
-            <i class="fa-solid fa-moon"></i>
-          </button>
           <button class="btn btn-outline" id="quick-action-status">
             <i class="fa-solid fa-circle-play"></i> <span id="quick-action-text">Stop Bot</span>
           </button>
@@ -235,7 +230,7 @@
           <div class="main-column flex-grow">
             <!-- QUICK CONTROLS -->
             <div class="overview-box glass">
-              <h3>🛡️ Quick Controls</h3>
+              <h3>Quick controls</h3>
             <div class="controls-grid">
               <div class="control-card glass-inner">
                 <h4>Welcome Messages</h4>
@@ -289,7 +284,7 @@
 
           <!-- ROUTINE SCAN CARD -->
           <div class="overview-box glass">
-            <h3>🧹 Routine Scan</h3>
+            <h3>Cleanup scan</h3>
             <p>Re-apply current moderation rules to messages the bot has cached. Use it after updating the blacklist or to clean up old spam.</p>
             <div class="controls-grid routine-grid">
               <div class="control-card glass-inner routine-card">
@@ -321,7 +316,7 @@
 
           <!-- SUMMARY STATS LIST -->
           <div class="overview-box glass sidebar-box">
-            <h3>📋 Mod Actions Summary</h3>
+            <h3>Actions summary</h3>
             <ul class="mod-stats-list">
               <li>
                 <span class="item-label"><i class="fa-solid fa-ban red-text"></i> Total Banned Users</span>
@@ -1524,7 +1519,7 @@ SexyStickers"></textarea>
       <div id="tab-groups" class="tab-panel">
         <div class="panel-box glass">
           <div class="panel-box-header">
-            <h3>👥 Connected Groups <span class="item-badge" id="groups-count-badge">0</span></h3>
+            <h3>Groups <span class="item-badge" id="groups-count-badge">0</span></h3>
             <p>Every group this bot protects. Each one can override the global rules — useful when you run English, Korean and Chinese communities side by side.</p>
           </div>
           <div style="margin-bottom:14px">
@@ -1555,7 +1550,7 @@ SexyStickers"></textarea>
         <!-- Per-group override editor -->
         <div class="panel-box glass margin-top-20 hidden" id="group-editor">
           <div class="panel-box-header">
-            <h3>⚙️ Rules for <span id="group-editor-title">—</span></h3>
+            <h3>Rules for <span id="group-editor-title">—</span></h3>
             <p>These settings apply to this group only. Anything left as “Use global” follows the main Moderation Rules tab.</p>
           </div>
           <div class="input-group-row">
@@ -1667,7 +1662,7 @@ SexyStickers"></textarea>
 
         <div class="panel-box glass" id="mod-pane-warnings">
           <div class="panel-box-header">
-            <h3>⚠️ User Warnings <span class="item-badge" id="warn-count-badge">0</span></h3>
+            <h3>Warnings <span class="item-badge" id="warn-count-badge">0</span></h3>
             <p>One row per user. Newest offence first. Users are auto-banned at 3/3.</p>
           </div>
           <div class="table-toolbar">
@@ -1700,7 +1695,7 @@ SexyStickers"></textarea>
 
         <div class="panel-box glass hidden" id="mod-pane-bans">
           <div class="panel-box-header">
-            <h3>🔨 Banned Users <span class="item-badge" id="ban-count-badge">0</span></h3>
+            <h3>Banned users <span class="item-badge" id="ban-count-badge">0</span></h3>
             <p>Every ban across all groups. Newest first.</p>
           </div>
           <div class="table-toolbar">
@@ -1733,7 +1728,7 @@ SexyStickers"></textarea>
 
         <div class="panel-box glass hidden" id="mod-pane-history">
           <div class="panel-box-header">
-            <h3>📜 Moderation Events <span class="item-badge" id="history-count-badge">0</span></h3>
+            <h3>Event log <span class="item-badge" id="history-count-badge">0</span></h3>
             <p>Auditable ledger of every action OctoGod has taken. Newest first.</p>
           </div>
           <div class="table-toolbar">
@@ -1776,7 +1771,7 @@ SexyStickers"></textarea>
       <!-- SYSTEM SETTINGS PANEL -->
       <div id="tab-settings" class="tab-panel">
         <div class="panel-box glass">
-          <h3>🤖 Connected Bots</h3>
+          <h3>Bots</h3>
           <p class="input-hint" style="margin-bottom:12px">Run any number of bots side-by-side. They share the same moderation rules, blacklists, and user database.</p>
           <div class="table-container">
             <table class="data-table" id="table-bots">
@@ -1804,7 +1799,7 @@ SexyStickers"></textarea>
           </form>
 
           <div class="danger-zone-box glass-inner" style="margin-top:18px">
-            <h4>⚠️ Service Controls (apply to all bots)</h4>
+            <h4>Service controls</h4>
             <div class="danger-btn-row">
               <button class="btn btn-primary" id="btn-restart-bot"><i class="fa-solid fa-arrow-rotate-right"></i> Restart All</button>
               <button class="btn btn-danger" id="btn-stop-bot"><i class="fa-solid fa-circle-stop"></i> Stop All</button>
@@ -1813,7 +1808,7 @@ SexyStickers"></textarea>
         </div>
 
         <div class="panel-box glass margin-top-20">
-          <h3>🔐 Change Admin Password</h3>
+          <h3>Change password</h3>
           <form id="change-password-form" class="settings-form-layout">
             <div class="input-group">
               <label for="cp-current"><i class="fa-solid fa-lock"></i> Current Password</label>
@@ -1832,7 +1827,7 @@ SexyStickers"></textarea>
         </div>
 
         <div class="panel-box glass margin-top-20">
-          <h3>📖 How to Set Up the Bot</h3>
+          <h3>Setting up the bot</h3>
           <ol class="setup-steps">
             <li>Open Telegram and search for <a href="https://t.me/BotFather" target="_blank">@BotFather</a>.</li>
             <li>Send the command <code>/newbot</code> and follow the instructions to get a token.</li>

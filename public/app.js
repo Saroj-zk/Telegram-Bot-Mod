@@ -664,32 +664,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Toggle Theme (Dark / Light)
-  // Light is the base palette in :root; dark is the `dark-theme` class on <body>.
-  // With no saved choice we follow the operating system.
-  const themeToggle = document.getElementById('theme-toggle');
-  const saved = localStorage.getItem('theme');
-  let isDark = saved
-    ? saved === 'dark'
-    : window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-  function applyTheme() {
-    document.body.classList.toggle('dark-theme', isDark);
-    const icon = themeToggle && themeToggle.querySelector('i');
-    if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    if (themeToggle) {
-      themeToggle.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
-    }
-  }
-  applyTheme();
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      isDark = !isDark;
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      applyTheme();
-    });
-  }
+  // Single, tuned light theme. A second half-finished theme was more
+  // maintenance than it was worth, and every colour now lives in one place.
 
   // Load configuration from API
   async function loadAllSettings() {
