@@ -123,23 +123,23 @@
 
       <nav class="sidebar-menu">
         <a href="#" class="menu-item active" data-tab="tab-overview">
-          <i class="fa-solid fa-chart-line"></i> <span>Overview</span>
+          <i class="fa-solid fa-shield-halved"></i> <span>Home</span>
         </a>
         <a href="#" class="menu-item" data-tab="tab-rules">
-          <i class="fa-solid fa-sliders"></i> <span>Moderation Rules</span>
+          <i class="fa-solid fa-sliders"></i> <span>Rules</span>
         </a>
         <a href="#" class="menu-item" data-tab="tab-terminal">
-          <i class="fa-solid fa-terminal"></i> <span>Live Terminal</span>
+          <i class="fa-solid fa-terminal"></i> <span>Live log</span>
         </a>
         <a href="#" class="menu-item" data-tab="tab-groups">
           <i class="fa-solid fa-users-rectangle"></i> <span>Groups</span>
           <span class="menu-badge" id="menu-groups-count">0</span>
         </a>
         <a href="#" class="menu-item" data-tab="tab-moderation">
-          <i class="fa-solid fa-user-shield"></i> <span>User Database</span>
+          <i class="fa-solid fa-user-shield"></i> <span>People</span>
         </a>
         <a href="#" class="menu-item" data-tab="tab-settings">
-          <i class="fa-solid fa-cog"></i> <span>System Settings</span>
+          <i class="fa-solid fa-cog"></i> <span>Settings</span>
         </a>
       </nav>
 
@@ -158,8 +158,8 @@
       <!-- HEADER -->
       <header class="content-header">
         <div class="header-title">
-          <h2 id="current-tab-title">Overview Dashboard</h2>
-          <p id="current-tab-desc">Monitor your Telegram community health and stats.</p>
+          <h2 id="current-tab-title">Home</h2>
+          <p id="current-tab-desc">Whether the shield is holding, group by group.</p>
         </div>
 
         <!-- Global user lookup: find anyone by @name or ID and act on them -->
@@ -186,47 +186,48 @@
       
       <!-- OVERVIEW PANEL -->
       <div id="tab-overview" class="tab-panel active">
-        <!-- STATS GRID -->
-        <div class="stats-grid">
-          <div class="stat-card glass">
-            <div class="stat-icon link-color"><i class="fa-solid fa-users-rectangle"></i></div>
-            <div class="stat-details">
-              <span class="stat-label">Groups Protected</span>
-              <h3 class="stat-value" id="stat-groups">0</h3>
-            </div>
-          </div>
 
-          <div class="stat-card glass">
-            <div class="stat-icon message-color"><i class="fa-solid fa-comments"></i></div>
-            <div class="stat-details">
-              <span class="stat-label">Messages Processed</span>
-              <h3 class="stat-value" id="stat-messages">0</h3>
-            </div>
-          </div>
-          
-          <div class="stat-card glass">
-            <div class="stat-icon spam-color"><i class="fa-solid fa-hand-holding-hand"></i></div>
-            <div class="stat-details">
-              <span class="stat-label">Spam Intercepted</span>
-              <h3 class="stat-value" id="stat-spam">0</h3>
-            </div>
-          </div>
+        <!-- SHIELD STATUS — the one line that answers "is it holding?" -->
+        <div class="shield-banner" id="shield-banner">
+          <span class="shield-dot" id="shield-dot"></span>
+          <strong id="shield-headline">Checking the groups…</strong>
+          <span class="shield-sub" id="shield-sub"></span>
+          <button class="btn btn-secondary btn-small" id="shield-refresh" title="Re-read permissions from Telegram">
+            <i class="fa-solid fa-rotate"></i> Re-check
+          </button>
+        </div>
 
-          <div class="stat-card glass">
-            <div class="stat-icon link-color"><i class="fa-solid fa-link-slash"></i></div>
-            <div class="stat-details">
-              <span class="stat-label">Links Blocked</span>
-              <h3 class="stat-value" id="stat-links">0</h3>
-            </div>
-          </div>
+        <!-- GROUP HEALTH RAIL — per-group truth, not lifetime vanity totals.
+             Every silent failure in this bot's history shows up here. -->
+        <div class="health-rail" id="health-rail"></div>
 
-          <div class="stat-card glass">
-            <div class="stat-icon warn-color"><i class="fa-solid fa-triangle-exclamation"></i></div>
-            <div class="stat-details">
-              <span class="stat-label">Warnings Issued</span>
-              <h3 class="stat-value" id="stat-warns">0</h3>
-            </div>
+        <!-- Today, across all groups -->
+        <div class="today-strip" id="today-strip">
+          <div class="today-stat">
+            <span class="today-label">Groups</span>
+            <strong class="today-value" id="stat-groups">0</strong>
           </div>
+          <div class="today-stat">
+            <span class="today-label">Members protected</span>
+            <strong class="today-value" id="stat-members">0</strong>
+          </div>
+          <div class="today-stat">
+            <span class="today-label">Actions <em>24h</em></span>
+            <strong class="today-value" id="stat-today">0</strong>
+          </div>
+          <div class="today-stat">
+            <span class="today-label">Spam blocked <em>all time</em></span>
+            <strong class="today-value" id="stat-spam">0</strong>
+          </div>
+          <div class="today-stat">
+            <span class="today-label">Links blocked <em>all time</em></span>
+            <strong class="today-value" id="stat-links">0</strong>
+          </div>
+          <div class="today-stat">
+            <span class="today-label">Warnings <em>all time</em></span>
+            <strong class="today-value" id="stat-warns">0</strong>
+          </div>
+          <div class="today-stat is-hidden"><strong id="stat-messages">0</strong></div>
         </div>
 
         <div class="overview-layout">
@@ -1649,7 +1650,22 @@ SexyStickers"></textarea>
 
       <!-- USER MODERATION DATABASE PANEL -->
       <div id="tab-moderation" class="tab-panel">
-        <div class="panel-box glass">
+
+        <!-- One list at a time. Three full tables stacked made this page
+             13,000px tall and impossible to scan. -->
+        <div class="segmented" id="mod-segments" role="tablist">
+          <button class="seg is-active" data-pane="mod-pane-warnings" role="tab">
+            Warnings <span class="seg-count" id="seg-count-warnings">0</span>
+          </button>
+          <button class="seg" data-pane="mod-pane-bans" role="tab">
+            Bans <span class="seg-count" id="seg-count-bans">0</span>
+          </button>
+          <button class="seg" data-pane="mod-pane-history" role="tab">
+            Event log <span class="seg-count" id="seg-count-history">0</span>
+          </button>
+        </div>
+
+        <div class="panel-box glass" id="mod-pane-warnings">
           <div class="panel-box-header">
             <h3>⚠️ User Warnings <span class="item-badge" id="warn-count-badge">0</span></h3>
             <p>One row per user. Newest offence first. Users are auto-banned at 3/3.</p>
@@ -1682,7 +1698,7 @@ SexyStickers"></textarea>
           </div>
         </div>
 
-        <div class="panel-box glass margin-top-20">
+        <div class="panel-box glass hidden" id="mod-pane-bans">
           <div class="panel-box-header">
             <h3>🔨 Banned Users <span class="item-badge" id="ban-count-badge">0</span></h3>
             <p>Every ban across all groups. Newest first.</p>
@@ -1715,7 +1731,7 @@ SexyStickers"></textarea>
           </div>
         </div>
 
-        <div class="panel-box glass margin-top-20">
+        <div class="panel-box glass hidden" id="mod-pane-history">
           <div class="panel-box-header">
             <h3>📜 Moderation Events <span class="item-badge" id="history-count-badge">0</span></h3>
             <p>Auditable ledger of every action OctoGod has taken. Newest first.</p>

@@ -576,6 +576,78 @@ app.get('/api/chats', requireAuth, (req, res) => {
   res.json({ count: list.length, chats: list });
 });
 
+// Per-group operational health: the things that fail silently (lost admin
+// rights, privacy mode back on, a group the bot was removed from), plus what
+// the bot actually did there today. The old overview showed lifetime totals,
+// which told an operator nothing about whether the shield is holding now.
+app.get('/api/health', requireAuth, (req, res) => {
+  const chats = config.getKnownChats();
+  const logs = config.getLogs() || [];
+  const now = Date.now();
+  const dayAgo = now - 24 * 3600 * 1000;
+
+  // Action levels only — INFO/COMMAND noise would drown the signal.
+  const ACTION = new Set(['BAN', 'KICK', 'MUTE', 'WARNING', 'LINK', 'MENTION', 'FORWARD',
+    'MEDIA', 'BUTTON', 'PREVIEW', 'PROFANITY', 'ZALGO', 'SPAM', 'FLOOD', 'PREMIUM',
+    'SENDERCHAT', 'CONTENT', 'NAME', 'CAS', 'RAID', 'DELETE']);
+
+  const perGroup = {};
+  const titleOf = (msg) => { const m = String(msg || '').match(/in [“"]([^”"]+)[”"]/); return m ? m[1] : null; };
+
+  for (const l of logs) {
+    if (!l || !ACTION.has(String(l.level || '').toUpperCase())) continue;
+    const ts = Date.parse(l.timestamp);
+    if (isNaN(ts) || ts < dayAgo) continue;
+    const t = titleOf(l.message);
+    if (!t) continue;
+    const g = perGroup[t] || (perGroup[t] = { total: 0, hours: new Array(24).fill(0) });
+    g.total++;
+    const hoursAgo = Math.floor((now - ts) / 3600000);
+    if (hoursAgo >= 0 && hoursAgo < 24) g.hours[23 - hoursAgo]++;
+  }
+
+  const live = bot.listBots();
+  // Privacy mode is per-bot, not per-chat, but it disables moderation everywhere.
+  const privacyOk = live.length ? live.every(b => b.canReadAllMessages !== false) : null;
+
+  const groups = Object.entries(chats).map(([id, c]) => {
+    const act = perGroup[c.title] || { total: 0, hours: new Array(24).fill(0) };
+    const problems = [];
+    if (c.botIsAdmin === false) problems.push('not an admin here — it cannot delete or ban');
+    else if (c.botIsAdmin === null || c.botIsAdmin === undefined) problems.push('permissions unknown — hit Refresh');
+    if (c.botIsAdmin && c.canDelete === false) problems.push('missing the "Delete Messages" right');
+    if (c.botIsAdmin && c.canBan === false) problems.push('missing the "Ban Users" right');
+    if (privacyOk === false) problems.push('privacy mode is ON — most messages are hidden from the bot');
+    return {
+      id,
+      title: c.title || String(id),
+      memberCount: c.memberCount !== undefined ? c.memberCount : null,
+      botIsAdmin: c.botIsAdmin === undefined ? null : c.botIsAdmin,
+      canDelete: c.canDelete === undefined ? null : c.canDelete,
+      canBan: c.canBan === undefined ? null : c.canBan,
+      privacyOk,
+      hasOverrides: !!(c.overrides && Object.keys(c.overrides).length),
+      actionsToday: act.total,
+      hourly: act.hours,
+      lastSeen: c.lastSeen || null,
+      status: problems.length ? (c.botIsAdmin ? 'degraded' : 'breached') : 'holding',
+      problems
+    };
+  }).sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
+
+  res.json({
+    groups,
+    privacyOk,
+    botRunning: !!(bot.getBotStatus() && bot.getBotStatus().running),
+    totals: {
+      groups: groups.length,
+      members: groups.reduce((n, g) => n + (g.memberCount || 0), 0),
+      actionsToday: groups.reduce((n, g) => n + g.actionsToday, 0),
+      needingAttention: groups.filter(g => g.status !== 'holding').length
+    }
+  });
+});
+
 // Pull fresh titles / member counts from Telegram, and prune dead groups.
 app.post('/api/chats/refresh', requireAuth, async (req, res) => {
   try {

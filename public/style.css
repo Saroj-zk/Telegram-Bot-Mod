@@ -9,38 +9,38 @@
 */
 :root {
   /* Surfaces */
-  --bg-app: hsl(214, 32%, 97%);
+  --bg-app: hsl(210, 24%, 96%);
   --bg-sidebar: hsl(0, 0%, 100%);
   --bg-card: hsl(0, 0%, 100%);
-  --bg-card-hover: hsl(214, 30%, 99%);
-  --bg-inner: hsl(214, 28%, 96%);
-  --bg-subtle: hsl(214, 30%, 97%);     /* table heads, hover fills, code blocks */
-  --bg-row-hover: hsl(214, 45%, 96%);
+  --bg-card-hover: hsl(200, 30%, 99%);
+  --bg-inner: hsl(208, 24%, 95%);
+  --bg-subtle: hsl(208, 26%, 96%);     /* table heads, hover fills, code blocks */
+  --bg-row-hover: hsl(176, 38%, 95%);
   --overlay: hsla(214, 30%, 88%, 0.72);
 
-  --border-glass: hsl(214, 20%, 89%);
-  --border-strong: hsl(214, 18%, 82%);
-  --border-glass-focus: hsla(210, 100%, 50%, 0.35);
+  --border-glass: hsl(210, 16%, 87%);
+  --border-strong: hsl(210, 14%, 78%);
+  --border-glass-focus: hsla(174, 80%, 34%, 0.40);
 
   /* Text */
-  --text-primary: hsl(216, 28%, 17%);
-  --text-secondary: hsl(216, 15%, 38%);
-  --text-muted: hsl(216, 13%, 45%);
+  --text-primary: hsl(214, 30%, 13%);
+  --text-secondary: hsl(214, 14%, 36%);
+  --text-muted: hsl(214, 11%, 44%);
   --text-on-accent: hsl(0, 0%, 100%);
 
   /* Accent + status */
-  --accent: hsl(212, 92%, 48%);
-  --accent-hover: hsl(212, 92%, 42%);
-  --accent-glow: hsla(212, 92%, 48%, 0.18);
-  --accent-soft: hsl(212, 92%, 96%);
+  --accent: hsl(176, 84%, 28%);
+  --accent-hover: hsl(176, 86%, 23%);
+  --accent-glow: hsla(176, 84%, 30%, 0.18);
+  --accent-soft: hsl(176, 52%, 94%);
 
   /* Dark enough to stay legible as badge text on their own soft tints. */
-  --color-green: hsl(152, 68%, 26%);
-  --color-yellow: hsl(38, 95%, 30%);
+  --color-green: hsl(168, 72%, 25%);
+  --color-yellow: hsl(32, 92%, 32%);
   --color-red: hsl(352, 76%, 43%);
   --color-purple: hsl(272, 64%, 46%);
-  --green-soft: hsl(152, 55%, 94%);
-  --yellow-soft: hsl(42, 90%, 93%);
+  --green-soft: hsl(168, 48%, 93%);
+  --yellow-soft: hsl(36, 88%, 92%);
   --red-soft: hsl(352, 80%, 96%);
   --purple-soft: hsl(272, 70%, 96%);
 
@@ -80,36 +80,36 @@
 }
 
 body.dark-theme {
-  --bg-app: hsl(222, 22%, 9%);
-  --bg-sidebar: hsl(222, 20%, 12%);
-  --bg-card: hsl(222, 20%, 13%);
-  --bg-card-hover: hsl(222, 18%, 17%);
-  --bg-inner: hsl(222, 18%, 17%);
-  --bg-subtle: hsl(222, 18%, 16%);
-  --bg-row-hover: hsl(222, 20%, 19%);
+  --bg-app: hsl(220, 24%, 7%);
+  --bg-sidebar: hsl(220, 20%, 10%);
+  --bg-card: hsl(220, 18%, 12%);
+  --bg-card-hover: hsl(220, 16%, 16%);
+  --bg-inner: hsl(220, 16%, 16%);
+  --bg-subtle: hsl(220, 16%, 15%);
+  --bg-row-hover: hsl(190, 18%, 18%);
   --overlay: hsla(222, 30%, 4%, 0.68);
 
-  --border-glass: hsl(222, 14%, 22%);
-  --border-strong: hsl(222, 12%, 32%);
-  --border-glass-focus: hsla(210, 100%, 62%, 0.45);
+  --border-glass: hsl(220, 12%, 21%);
+  --border-strong: hsl(220, 10%, 32%);
+  --border-glass-focus: hsla(172, 78%, 48%, 0.50);
 
   --text-primary: hsl(214, 26%, 94%);
   --text-secondary: hsl(214, 14%, 72%);
   --text-muted: hsl(214, 12%, 52%);
   --text-on-accent: hsl(222, 40%, 8%);
 
-  --accent: hsl(210, 100%, 64%);
-  --accent-hover: hsl(210, 100%, 72%);
-  --accent-glow: hsla(210, 100%, 64%, 0.24);
-  --accent-soft: hsla(210, 100%, 64%, 0.14);
+  --accent: hsl(172, 72%, 48%);
+  --accent-hover: hsl(172, 74%, 58%);
+  --accent-glow: hsla(172, 72%, 48%, 0.26);
+  --accent-soft: hsla(172, 72%, 48%, 0.15);
 
   /* Brighter than the light-theme equivalents: these double as badge text on a
      tinted backdrop, which needs ~4.5:1 against the composited fill. */
-  --color-green: hsl(152, 62%, 62%);
+  --color-green: hsl(168, 66%, 55%);
   --color-yellow: hsl(42, 95%, 66%);
   --color-red: hsl(352, 90%, 72%);
   --color-purple: hsl(272, 82%, 78%);
-  --green-soft: hsla(152, 62%, 62%, 0.14);
+  --green-soft: hsla(168, 66%, 55%, 0.15);
   --yellow-soft: hsla(42, 95%, 66%, 0.14);
   --red-soft: hsla(352, 90%, 72%, 0.14);
   --purple-soft: hsla(272, 82%, 78%, 0.14);
@@ -2145,3 +2145,261 @@ body.dark-theme select {
 
 /* While the master switch is on, the per-rule boxes cannot change anything. */
 .adm-per-rule.is-disabled { opacity: 0.45; pointer-events: none; }
+
+/* ==========================================================================
+   SHIELD BANNER + GROUP HEALTH RAIL
+   The home view's thesis: not "how many messages have we ever seen", but
+   "is the shield holding, in each group, right now". Every silent failure this
+   bot has had — lost admin rights, privacy mode back on, a group gone quiet —
+   surfaces here instead of hiding three tabs away.
+   ========================================================================== */
+.shield-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-glass);
+  border-left: 3px solid var(--color-green);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  margin-bottom: var(--space-4);
+}
+.shield-banner[data-state="degraded"] { border-left-color: var(--color-yellow); }
+.shield-banner[data-state="breached"] { border-left-color: var(--danger-bg); }
+.shield-banner strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.shield-sub {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shield-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-green);
+  box-shadow: 0 0 0 4px var(--green-soft);
+}
+.shield-banner[data-state="degraded"] .shield-dot { background: var(--color-yellow); box-shadow: 0 0 0 4px var(--yellow-soft); }
+.shield-banner[data-state="breached"] .shield-dot { background: var(--danger-bg); box-shadow: 0 0 0 4px var(--red-soft); }
+
+/* ---- the rail ---- */
+.health-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(198px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  align-items: stretch;
+}
+.rail-empty {
+  grid-column: 1 / -1;
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+}
+
+.health-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-top: 2px solid var(--color-green);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 150px;
+}
+.health-card:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+.health-card[data-status="degraded"] { border-top-color: var(--color-yellow); }
+.health-card[data-status="breached"] { border-top-color: var(--danger-bg); }
+
+.hc-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.hc-head h3 {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hc-members {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Four capability lights: admin, delete, ban, sees-all-messages. */
+.hc-lights { display: flex; align-items: center; gap: 5px; }
+.light {
+  width: 16px; height: 5px;
+  border-radius: 2px;
+  background: var(--color-green);
+}
+.light.is-off { background: var(--danger-bg); }
+.light.is-unknown { background: var(--border-strong); }
+.hc-lights-label {
+  margin-left: auto;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+.health-card[data-status="degraded"] .hc-lights-label { color: var(--color-yellow); }
+.health-card[data-status="breached"] .hc-lights-label { color: var(--color-red); }
+
+.hc-problem {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-red);
+  flex: 1;
+}
+
+/* 24 bars, one per hour. Shape matters more than exact values here. */
+.hc-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 28px;
+  flex: 1;
+}
+.spark-bar {
+  flex: 1;
+  background: var(--accent);
+  border-radius: 1px;
+  opacity: 0.85;
+}
+.spark-bar.is-empty { background: var(--border-glass); opacity: 1; }
+
+.hc-foot { display: flex; align-items: baseline; gap: var(--space-2); }
+.hc-count {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hc-count-label { font-size: 0.72rem; color: var(--text-muted); }
+.hc-tag {
+  margin-left: auto;
+  font-size: 0.64rem;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* ---- today strip ---- */
+.today-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1px;
+  background: var(--border-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+}
+.today-stat {
+  background: var(--bg-card);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.today-stat.is-hidden { display: none; }
+.today-label em {
+  font-style: normal;
+  opacity: 0.65;
+  margin-left: 3px;
+}
+.today-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.today-value {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+@media (max-width: 760px) {
+  .shield-banner { flex-wrap: wrap; }
+  .shield-sub { flex-basis: 100%; white-space: normal; }
+  .health-rail { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+}
+
+/* ---- Segmented control (Moderation: one list at a time) ---- */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-inner);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+}
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.seg:hover { color: var(--text-primary); }
+.seg.is-active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+.seg-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 20px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+.seg.is-active .seg-count { background: var(--accent-soft); color: var(--accent); }
+
+/* ---- "Show more" row ---- */
+.more-row td {
+  text-align: center !important;
+  padding: var(--space-3) !important;
+  background: var(--bg-subtle);
+}
+.more-row td::before { display: none; }

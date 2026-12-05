@@ -374,6 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loadLastScan();
         loadBots();
         loadChats();
+        loadHealth();
       } else {
         showAuthScreen('setup');
         chkToken.className = '';
@@ -636,12 +637,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentTabDesc = document.getElementById('current-tab-desc');
 
   const tabMeta = {
-    'tab-overview': { title: 'Overview Dashboard', desc: 'Monitor your Telegram community health and stats.' },
-    'tab-rules': { title: 'Moderation Rules', desc: 'Configure automatic security filters and response actions.' },
-    'tab-terminal': { title: 'Live Console Terminal', desc: 'Real-time output stream directly from the OctoGod moderator service.' },
-    'tab-groups': { title: 'Connected Groups', desc: 'Every group the bot protects, with per-group rule overrides.' },
-    'tab-moderation': { title: 'Moderation User Database', desc: 'Verify warning records and manage restricted accounts.' },
-    'tab-settings': { title: 'System Credentials', desc: 'View API logs, configure bot token, and manage system status.' }
+    'tab-overview': { title: 'Home', desc: 'Whether the shield is holding, group by group.' },
+    'tab-rules': { title: 'Rules', desc: 'What gets removed, and what happens to whoever posted it.' },
+    'tab-terminal': { title: 'Live log', desc: 'Everything the bot does, as it happens.' },
+    'tab-groups': { title: 'Groups', desc: 'Every group the bot protects, and the rules that differ there.' },
+    'tab-moderation': { title: 'People', desc: 'Warnings, bans and the full event log. Search for anyone above.' },
+    'tab-settings': { title: 'Settings', desc: 'Bots, your password, and how to set the whole thing up.' }
   };
 
   menuItems.forEach(item => {
@@ -1509,6 +1510,10 @@ document.addEventListener('DOMContentLoaded', () => {
     rows = sortRows(rows, warnSort);
 
     if (warnCountBadge) warnCountBadge.textContent = rows.length;
+    const segW = document.getElementById('seg-count-warnings');
+    if (segW) segW.textContent = rows.length;
+    const totalW = rows.length;
+    rows = rows.slice(0, pageSize.warnings);
     if (!rows.length) {
       warningsTbody.innerHTML = `<tr><td colspan="6" class="center-text text-muted">${warningsCache.length ? 'No warnings match your filters.' : 'No warnings issued yet.'}</td></tr>`;
       return;
@@ -1533,6 +1538,8 @@ document.addEventListener('DOMContentLoaded', () => {
         </td>
       </tr>`;
     }).join('');
+
+    renderMoreRow(warningsTbody, 'warnings', rows.length, totalW, 6, renderWarnings);
 
     document.querySelectorAll('#warnings-tbody .clear-warns-btn').forEach(b =>
       b.addEventListener('click', () => triggerClearWarnings(b.dataset.id)));
@@ -1561,6 +1568,10 @@ document.addEventListener('DOMContentLoaded', () => {
     rows = sortRows(rows, banSort);
 
     if (banCountBadge) banCountBadge.textContent = rows.length;
+    const segB = document.getElementById('seg-count-bans');
+    if (segB) segB.textContent = rows.length;
+    const totalB = rows.length;
+    rows = rows.slice(0, pageSize.bans);
     if (!rows.length) {
       bansTbody.innerHTML = `<tr><td colspan="6" class="center-text text-muted">${bansCache.length ? 'No bans match your filters.' : 'No bans recorded.'}</td></tr>`;
       return;
@@ -1596,6 +1607,8 @@ document.addEventListener('DOMContentLoaded', () => {
         </td>
       </tr>`;
     }).join('');
+
+    renderMoreRow(bansTbody, 'bans', rows.length, totalB, 6, renderBans);
 
     document.querySelectorAll('#bans-tbody .unban-btn').forEach(btn =>
       btn.addEventListener('click', () => {
@@ -1815,6 +1828,155 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.message !== 'unauthorized') showToast('Network error.', 'error');
     }
   }
+
+
+
+
+  // ---- Moderation: one list at a time ----
+  const modSegments = document.getElementById('mod-segments');
+  if (modSegments) {
+    modSegments.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg');
+      if (!btn) return;
+      modSegments.querySelectorAll('.seg').forEach(b => b.classList.toggle('is-active', b === btn));
+      ['mod-pane-warnings', 'mod-pane-bans', 'mod-pane-history'].forEach(id => {
+        const pane = document.getElementById(id);
+        if (pane) pane.classList.toggle('hidden', id !== btn.dataset.pane);
+      });
+    });
+  }
+
+  // ===================== Table paging =====================
+  // 122 bans at 53px each is a 6,000px page. Render a screenful, let the
+  // operator ask for more; search and filters still run over the whole set.
+  const PAGE_STEP = 25;
+  const pageSize = { warnings: PAGE_STEP, bans: PAGE_STEP, history: PAGE_STEP };
+
+  function renderMoreRow(tbody, key, shown, total, colspan, rerender) {
+    if (shown >= total) return;
+    const tr = document.createElement('tr');
+    tr.className = 'more-row';
+    tr.innerHTML = `<td colspan="${colspan}">
+      <button class="btn btn-outline btn-small">Show ${Math.min(PAGE_STEP, total - shown)} more
+        <span class="text-muted">· ${shown} of ${total}</span></button></td>`;
+    tr.querySelector('button').addEventListener('click', () => {
+      pageSize[key] += PAGE_STEP;
+      rerender();
+    });
+    tbody.appendChild(tr);
+  }
+
+  // ===================== Group health rail =====================
+  // Lifetime counters ("84 messages processed") tell an operator nothing about
+  // whether moderation is actually working. What breaks in practice is silent:
+  // the bot loses admin rights, privacy mode comes back on, a group goes quiet
+  // because nothing is reaching the bot at all. The rail shows that per group.
+  const healthRail = document.getElementById('health-rail');
+  const shieldBanner = document.getElementById('shield-banner');
+  let healthCache = null;
+
+  function sparkline(hours) {
+    const max = Math.max(1, ...hours);
+    return hours.map((n, i) => {
+      const h = n === 0 ? 2 : Math.max(3, Math.round((n / max) * 26));
+      const hr = 23 - i;
+      const label = n === 0 ? 'nothing' : `${n} action${n === 1 ? '' : 's'}`;
+      return `<span class="spark-bar${n ? '' : ' is-empty'}" style="height:${h}px"
+                title="${label}, ${hr === 0 ? 'this hour' : hr + 'h ago'}"></span>`;
+    }).join('');
+  }
+
+  function renderHealth(data) {
+    healthCache = data;
+    if (!healthRail) return;
+    const g = data.groups || [];
+
+    // One-line verdict at the top.
+    const bad = g.filter(x => x.status !== 'holding');
+    const dot = document.getElementById('shield-dot');
+    const head = document.getElementById('shield-headline');
+    const sub = document.getElementById('shield-sub');
+    if (shieldBanner) {
+      shieldBanner.dataset.state = !data.botRunning ? 'breached' : (bad.length ? 'degraded' : 'holding');
+    }
+    if (head && sub) {
+      if (!data.botRunning) {
+        head.textContent = 'The bot is stopped';
+        sub.textContent = 'Nothing is being moderated in any group right now.';
+      } else if (data.privacyOk === false) {
+        head.textContent = 'Privacy mode is ON';
+        sub.textContent = 'Telegram is hiding most messages from the bot — turn it off in @BotFather, then remove and re-add the bot.';
+      } else if (bad.length) {
+        head.textContent = `${bad.length} group${bad.length === 1 ? '' : 's'} need attention`;
+        sub.textContent = bad.map(x => x.title).join(', ');
+      } else {
+        head.textContent = 'All groups protected';
+        const n = data.totals.actionsToday;
+        sub.textContent = n
+          ? `${n} action${n === 1 ? '' : 's'} in the last 24 hours across ${g.length} groups.`
+          : `Nothing needed removing in the last 24 hours.`;
+      }
+    }
+
+    if (!g.length) {
+      healthRail.innerHTML = `<div class="rail-empty">No groups yet. Add the bot to a group and make it an admin —
+        it will appear here within a few seconds.</div>`;
+      return;
+    }
+
+    healthRail.innerHTML = g.map(x => {
+      const light = (ok, label) =>
+        `<span class="light ${ok === true ? 'is-on' : ok === false ? 'is-off' : 'is-unknown'}"
+               title="${label}: ${ok === true ? 'yes' : ok === false ? 'NO' : 'unknown'}"></span>`;
+      const members = x.memberCount != null ? x.memberCount.toLocaleString() : '—';
+      return `<article class="health-card" data-status="${x.status}" data-id="${x.id}">
+        <header class="hc-head">
+          <h3 title="${escapeHtml(x.title)}">${escapeHtml(x.title)}</h3>
+          <span class="hc-members">${members}</span>
+        </header>
+        <div class="hc-lights">
+          ${light(x.botIsAdmin, 'Admin')}${light(x.canDelete, 'Can delete messages')}
+          ${light(x.canBan, 'Can ban users')}${light(x.privacyOk, 'Sees all messages')}
+          <span class="hc-lights-label">${x.status === 'holding' ? 'protected' : x.status}</span>
+        </div>
+        ${x.problems.length
+          ? `<p class="hc-problem">${escapeHtml(x.problems[0])}</p>`
+          : `<div class="hc-spark">${sparkline(x.hourly)}</div>`}
+        <footer class="hc-foot">
+          <span class="hc-count">${x.actionsToday}</span>
+          <span class="hc-count-label">action${x.actionsToday === 1 ? '' : 's'} / 24h</span>
+          ${x.hasOverrides ? '<span class="hc-tag" title="This group has custom rules">custom rules</span>' : ''}
+        </footer>
+      </article>`;
+    }).join('');
+
+    healthRail.querySelectorAll('.health-card').forEach(card =>
+      card.addEventListener('click', () => {
+        const btn = document.querySelector('[data-tab="tab-groups"]');
+        if (btn) btn.click();
+      }));
+
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('stat-groups', data.totals.groups);
+    set('stat-members', (data.totals.members || 0).toLocaleString());
+    set('stat-today', data.totals.actionsToday);
+  }
+
+  async function loadHealth() {
+    try {
+      const r = await api('/api/health');
+      renderHealth(await r.json());
+    } catch (e) {
+      if (e.message !== 'unauthorized') { /* leave the last good view on screen */ }
+    }
+  }
+  const shieldRefresh = document.getElementById('shield-refresh');
+  if (shieldRefresh) shieldRefresh.addEventListener('click', async () => {
+    shieldRefresh.disabled = true;
+    try { await api('/api/chats/refresh', { method: 'POST' }); } catch (e) {}
+    await loadHealth();
+    shieldRefresh.disabled = false;
+  });
 
   async function loadModData() {
     try {
